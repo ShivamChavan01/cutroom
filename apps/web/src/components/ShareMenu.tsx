@@ -79,9 +79,9 @@ export function ShareMenu() {
       const result = await publishShare({
         repo, branches: selected, defaultBranch, title: timeline.id === "untitled" ? "Untitled project" : timeline.id,
         existing: ownership, onProgress: setProgress, signal: controller.signal,
-        ...(needsKey ? { publishKey: publishKey.trim() } : {}),
+        ...(keyRequired && publishKey.trim() !== "" ? { publishKey: publishKey.trim() } : {}),
       });
-      if (needsKey) writePublishKey(publishKey.trim());
+      if (keyRequired && publishKey.trim() !== "") writePublishKey(publishKey.trim());
       const next = { id: result.id, ownerToken: result.ownerToken };
       writeOwnership(next);
       setOwnership(next);
@@ -144,9 +144,9 @@ export function ShareMenu() {
                 {selected.map((name) => <option key={name} value={name}>{name}</option>)}
               </select>
             </label>}
-            {keyRequired && sampleOnly && <p className="share-help">Sample links need no password and stop working after 7 days.</p>}
+            {keyRequired && sampleOnly && <p className="share-help">Sample links need no password and stop working after 7 days. With the publish password, the link is permanent.</p>}
             {needsKey && <p className="share-help">Sharing your own footage is invite-only during early access.</p>}
-            {needsKey && <label className="share-opening">Publish password
+            {keyRequired && <label className="share-opening">{needsKey ? "Publish password" : "Publish password (optional)"}
               <input type="password" value={publishKey} disabled={busy} autoComplete="current-password"
                 onChange={(event) => setPublishKey(event.target.value)} aria-label="Publish password" />
             </label>}

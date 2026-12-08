@@ -185,7 +185,12 @@ describe("share server", () => {
     // A wrong sample size is refused rather than trusted.
     expect((await fetch(base, json(manifest({ media: { v: { sha256: DEMO_VIDEO, size: 5, mimeType: "video/mp4" } } })))).status).toBe(400);
 
+    // With the password, a sample link is permanent.
+    const owned = await (await fetch(base, json(sample, { "X-Cutroom-Publish-Key": "open sesame" }))).json() as PublishResponse;
+    expect(owned.id.startsWith("demo")).toBe(false);
+
     clock += 8 * 86_400_000;
+    expect((await fetch(`${base}/${owned.id}`)).status).toBe(200);
     const expired = await fetch(`${base}/${id}`);
     expect(expired.status).toBe(404);
     expect((await expired.json() as { error: string }).error).toMatch(/expired/);

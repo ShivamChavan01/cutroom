@@ -47,7 +47,7 @@ async function publishFromMenu(page, label) {
   await page.getByRole("button", { name: "Share", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Share this project" });
   const password = dialog.getByLabel("Publish password");
-  const askedForPassword = await password.count() > 0;
+  const askedForPassword = await dialog.getByText("Sharing your own footage is invite-only").count() > 0;
   if (process.env.SHARE_PUBLISH_KEY && askedForPassword) await password.fill(process.env.SHARE_PUBLISH_KEY);
   await dialog.getByRole("button", { name: label }).click();
   await dialog.getByRole("status").filter({ hasText: "Published." }).waitFor({ timeout: 120000 });
