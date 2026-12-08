@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
-import { demoHref, isDemoWorkspace, workspaceKey } from "./workspace";
+import { demoHref, isDemoWorkspace, isShareWorkspace, shareIdFrom, workspaceKey } from "./workspace";
 import { readViewPreferences, writeViewPreferences, VIEW_PREFERENCES_KEY } from "./viewPreferences";
 import { readLayout, writeLayout } from "./layout";
 
@@ -10,6 +10,18 @@ describe("isolated demo workspace", () => {
     expect(isDemoWorkspace(demoHref())).toBe(true);
     expect(workspaceKey("current", "")).toBe("current");
     expect(workspaceKey("current", "?demo=1")).toBe("current.demo-v1");
+  });
+  it("gives every opened share its own workspace, separate from personal and sample work", () => {
+    const id = "AbCdEf0123456789";
+    expect(shareIdFrom(`?share=${id}`)).toBe(id);
+    expect(isShareWorkspace(`?share=${id}`)).toBe(true);
+    expect(workspaceKey("current", `?share=${id}`)).toBe(`current.share-${id}`);
+    // A share link that also says demo=1 still opens the share, never the sample.
+    expect(isDemoWorkspace(`?share=${id}&demo=1`)).toBe(false);
+    for (const bad of ["?share=", "?share=short", "?share=../../etc", "?share=has%20space1234567"]) {
+      expect(shareIdFrom(bad)).toBeNull();
+      expect(workspaceKey("current", bad)).toBe("current");
+    }
   });
   it("keeps track preferences and resizing out of the personal workspace", () => {
     const data = new Map<string, string>();

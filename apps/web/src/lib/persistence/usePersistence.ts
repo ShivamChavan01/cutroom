@@ -1,5 +1,7 @@
 import {useUiStore} from "../../uiStore";
-import { isDemoWorkspace } from "../workspace";
+import { isDemoWorkspace, shareIdFrom } from "../workspace";
+import type { OpenShareResponse } from "../../../server/shareProtocol";
+import { registerAssetUrls } from "../assets";
 import { useEffect } from "react";
 import { emptyTimeline } from "@cutroom/engine";
 import { useEditorStore } from "../../store";
@@ -40,6 +42,10 @@ export function useProjectPersistence(): void {
     let cancelled = false;
     const controller = new AbortController();
     void (async () => {
+      // A share link fetches the published project first. Its media URLs are
+      // registered for every version, whether or not this device has a copy.
+      const opened = await openRequestedShare();
+      if (cancelled) return;
       const result = await readProject();
       if (cancelled) return;
       if (!result.ok) {
@@ -48,7 +54,7 @@ export function useProjectPersistence(): void {
           if (cancelled) return;
           installDemoProject();
         }
-        else useVcsStore.getState().ensureRepo();
+        else if (opened === null || !await installShare(opened)) useVcsStore.getState().ensureRepo();
         if (cancelled) return;
         usePersistenceStore.getState().setHydrated(true);
         setStatus(
@@ -71,6 +77,14 @@ export function useProjectPersistence(): void {
             if (cancelled) return;
             setStatus(saved.ok ? "saved" : saved.status === "unavailable" ? "unavailable" : "error", saved.error);
           }
+        } else if (opened !== null && await installShare(opened)) {
+          const { history } = useEditorStore.getState();
+          const { repo } = useVcsStore.getState();
+          if (repo !== null) {
+            const saved = await writeProject(serializeProject({history, repo}));
+            if (cancelled) return;
+            setStatus(saved.ok ? "saved" : saved.status === "unavailable" ? "unavailable" : "error", saved.error);
+          }
         } else {
           useVcsStore.getState().ensureRepo();
           setStatus("idle");
@@ -87,7 +101,8 @@ export function useProjectPersistence(): void {
         usePersistenceStore.getState().setMergeRecovery(project.mergeRecovery);
         if (project.pending !== null) useUiStore.getState().openTab("merge");
         // Put the media back so the restored timeline actually plays.
-        const bundled = isDemoWorkspace() ? (await import("../demo/project")).demoMediaUrls(import.meta.env.BASE_URL) : new Map<string, string>();
+        const bundled = isDemoWorkspace() ? (await import("../demo/project")).demoMediaUrls(import.meta.env.BASE_URL)
+          : opened !== null ? (await import("../share/open")).shareMediaUrls(opened) : new Map<string, string>();
         const media = await restoreMedia(project.history.base, controller.signal, bundled);
         if (cancelled) return;
         if (media.warning !== null) setMediaWarning(media.warning);
@@ -184,12 +199,46 @@ export function useProjectPersistence(): void {
   }, [setStatus, hydrated, loadFailure]);
 }
 
+/** Fetch the share named in the URL. Failures are shown by the share banner. */
+async function openRequestedShare(): Promise<OpenShareResponse | null> {
+  const id = shareIdFrom();
+  if (id === null) return null;
+  const share = await import("../share/open");
+  try {
+    const opened = await share.fetchShare(id);
+    share.describeShare(opened);
+    registerAssetUrls(share.shareMediaUrls(opened));
+    return opened;
+  } catch (error) {
+    share.useSharedView.setState({ error: error instanceof Error ? error.message : "This share could not be opened." });
+    return null;
+  }
+}
+
+/** Load a fetched share as this device's copy. False when it fails validation. */
+async function installShare(opened: OpenShareResponse): Promise<boolean> {
+  const share = await import("../share/open");
+  try {
+    share.installSharedProject(opened);
+    return true;
+  } catch (error) {
+    share.useSharedView.setState({ error: `This share could not be opened: ${error instanceof Error ? error.message : "its history is invalid"}.` });
+    return false;
+  }
+}
+
 /** Clear the stored project and reset the editor to an empty timeline. */
 export async function resetProject(): Promise<boolean> {
   try {
     // Load the initializer before deleting the saved sample, so a failed chunk
     // download cannot erase its persisted edits.
     const demo = isDemoWorkspace() ? await import("../demo/load") : null;
+    // In a share, reset means "back to the published version": fetch it before deleting this copy.
+    const opened = shareIdFrom() === null ? null : await openRequestedShare();
+    if (shareIdFrom() !== null && opened === null) {
+      usePersistenceStore.getState().setStatus("error", "The shared version could not be fetched, so this copy was kept.");
+      return false;
+    }
     const result = await clearProject();
     if (!result.ok) {
       usePersistenceStore.getState().setStatus(result.status === "unavailable" ? "unavailable" : "error", result.error ?? "could not reset the project");
@@ -197,7 +246,10 @@ export async function resetProject(): Promise<boolean> {
     }
     useProductionStore.getState().clear();
     useUiStore.setState({ rail: null, propertiesTab: null });
-    if (demo !== null) {
+    if (opened !== null && await installShare(opened)) {
+      useUiStore.setState({rail: null, editorTab: "timeline"});
+    }
+    else if (demo !== null) {
       demo.installDemoProject();
       useUiStore.setState({rail: null, editorTab: "timeline", hiddenTrackIds: [], mutedTrackIds: [], lockedTrackIds: []});
     }

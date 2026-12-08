@@ -329,10 +329,65 @@ between them. It uses the same `EDITOR_URL`, `PLAYWRIGHT_MODULE` and
 
 Project metadata (op log, undo cursor, commits, branches, HEAD state) goes
 to IndexedDB; uploaded media goes to OPFS keyed by its content hash, so a
-clip still plays after a refresh. Both are one browser, one project — no
-project sync or sharing, and nothing encrypted. If the browser has no
+clip still plays after a refresh. Both stay in this browser unless you
+share the project, and nothing is encrypted. If the browser has no
 private file system the app says so in the status bar rather than losing
 your work quietly.
+
+## Share a project with a link
+
+**Share** in the top bar publishes the cuts you choose, every saved version
+they grew from, and the footage those versions use. Anyone with the link
+can play each cut, browse its history, compare versions and switch cuts.
+The link opens the project in its own workspace: what the viewer changes
+stays on their device and never touches their personal or sample work.
+**Reload published version** discards their copy and fetches the latest.
+
+- **Footage is uploaded once.** Files are stored by their SHA-256, so
+  republishing after a trim uploads only the version history (a few KB).
+  **Update link** keeps the same URL. **Stop sharing** turns it off.
+- **Only saved versions are shared.** Unsaved edits, undo history,
+  unfinished merges, production briefs and assistant chats stay local.
+- **Anyone with the link can view.** There are no accounts yet; the link is
+  a random 16-character id. Only the device that created a link (it keeps an
+  owner key in local storage) can update or stop it. Stopping a share keeps
+  the footage stored, because other shares can use the same files.
+- **Where it is stored.** `pnpm dev` runs a local share server that saves
+  to `.cutroom-shares/` (git-ignored; set `CUTROOM_SHARE_DIR` to move it).
+  Publishing is accepted only from this computer; any device on the network
+  can open a link. Storage sits behind one interface in
+  [`apps/web/server/share.ts`](../apps/web/server/share.ts).
+- **Hosted sharing** (`api/share/`) stores media and shares in a private
+  S3-compatible bucket. Production uses Backblaze B2. Set `SHARE_S3_ENDPOINT`,
+  `SHARE_S3_BUCKET`, `SHARE_S3_ACCESS_KEY_ID`, `SHARE_S3_SECRET_ACCESS_KEY`
+  (optionally `SHARE_S3_REGION`) and `SHARE_PUBLISH_KEY`. The browser uploads
+  and streams directly from the bucket with presigned URLs (12-hour playback
+  links; reload a long review to renew them), so video never passes through
+  a Vercel function. New links and uploads need the publish password; the
+  editor asks for it once per device. Without these settings **Share** stays
+  hidden.
+- **Anyone can share the guided sample.** A share whose only media is the
+  sample's two files needs no password and uploads nothing: viewers stream
+  the footage from the site itself, so it costs no storage bandwidth. Sample
+  links start with `demo`, are stored under `sample-shares/` and stop
+  opening after 7 days; a bucket lifecycle rule hides them after 8 days and
+  deletes them a day later. A sample link cannot later be updated to point
+  at stored footage. The bucket's CORS rule must allow the site origin to GET, HEAD and
+  PUT with `content-type` and `range` headers. The same variables make
+  `pnpm dev` use the bucket instead of local disk.
+- **Known gap.** Media is keyed by its SHA-256, but the bucket does not
+  verify uploaded bytes against it, so a publisher with the password could
+  store wrong bytes under a fingerprint. Keep the password to people you
+  trust.
+- **Limits.** 4 GB per file and 10 GB per share by default. A dropped upload
+  restarts that file when you publish again; resumable uploads are not built.
+
+`scripts/verify-sharing.mjs` checks the whole flow in Chrome: publish the
+sample, open the link in a fresh profile, play footage streamed from the
+share server, browse history, compare both cuts, confirm the viewer's own
+workspace is untouched, republish without re-uploading, share real imported
+footage (`TEST_VIDEO_A`) and stop the share. Run it against `pnpm dev` with
+the same `EDITOR_URL` and `PLAYWRIGHT_MODULE` options as the other checks.
 
 ## AI verification assistant
 

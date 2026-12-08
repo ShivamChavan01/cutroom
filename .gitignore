@@ -24,6 +24,8 @@ dist
 /ChatGPT Image*.png
 /bridge/
 .vercel
+# Local share server storage (published projects and media).
+/.cutroom-shares/
 
 # Private working notes and review artifacts are kept outside the repository.
 /CONTEXT.md

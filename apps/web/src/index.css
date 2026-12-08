@@ -507,3 +507,36 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .assistant-dock .agent-composer:focus-within { border-color: var(--color-primary); }
 .assistant-dock .agent-composer textarea { font-size: 14px; padding-inline: 5px; }
 .assistant-dock .agent-message > span { font-size: 12px; }
+
+/* Sharing */
+.share-panel { position: absolute; right: 0; top: 40px; z-index: 50; width: min(380px, calc(100vw - 32px)); display: grid; gap: 12px; padding: 16px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-card); box-shadow: 0 12px 36px #0007; }
+.share-panel h2 { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+.share-help { font-size: 12px; line-height: 1.55; color: var(--color-muted); }
+.share-cuts { display: grid; gap: 2px; border: 0; padding: 0; margin: 0; }
+.share-cuts legend { font-size: 11px; color: var(--color-faint); margin-bottom: 6px; }
+.share-cuts label { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+.share-cuts label:hover { background: var(--color-raised); }
+.share-cuts input { accent-color: var(--color-primary); }
+.share-cut-name { font-weight: 600; }
+.share-cut-message { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-muted); }
+.share-opening { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--color-muted); }
+.share-warning { font-size: 12px; line-height: 1.5; color: var(--color-warn); }
+.share-error, .share-panel [role="alert"] { font-size: 12px; line-height: 1.5; color: var(--color-destructive); }
+.share-notice { font-size: 12px; line-height: 1.5; color: var(--color-success); }
+.share-progress { display: grid; gap: 6px; font-size: 12px; color: var(--color-muted); }
+.share-progress progress { width: 100%; height: 6px; accent-color: var(--color-primary); }
+.share-link { display: flex; gap: 8px; }
+.share-link input { flex: 1; font-size: 12px; }
+.share-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.share-actions > :last-child { margin-left: auto; }
+.share-stop { font-size: 11px; color: var(--color-muted); text-decoration: underline; text-underline-offset: 3px; }
+.share-stop:hover:not(:disabled) { color: var(--color-destructive); }
+.share-banner { display: flex; align-items: center; flex: none; flex-wrap: wrap; gap: 8px 16px; padding: 10px 16px; border-bottom: 1px solid var(--color-border); background: #181818; font-size: 12px; }
+.share-banner.is-error { color: var(--color-destructive); }
+.share-banner-copy { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; color: var(--color-muted); }
+.share-banner-copy strong { color: var(--color-foreground); font-size: 14px; font-weight: 600; }
+.share-eyebrow { font-size: 10px; letter-spacing: .08em; color: var(--color-success); }
+.share-banner-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.share-banner-actions > button:first-child { padding: 5px 10px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-card); }
+.share-banner-actions > button:first-child:hover { background: var(--color-raised); }
+.share-banner-note { color: var(--color-faint); }

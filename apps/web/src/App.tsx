@@ -1,4 +1,5 @@
-import { isDemoWorkspace } from "./lib/workspace";
+import { isDemoWorkspace, isShareWorkspace } from "./lib/workspace";
+import { ShareBanner } from "./components/ShareBanner";
 import { DemoGuide } from "./components/DemoGuide";
 import { usePersistenceStore } from "./lib/persistence/persistenceStore";
 import { useEffect, useLayoutEffect, useRef } from "react";
@@ -116,6 +117,7 @@ export function App() {
       <TopBar />
       <div className="mobile-notice" role="note">Cutroom editing is designed for desktop. Use a screen at least 1024px wide for the complete workspace.</div>
       {isDemoWorkspace() && <DemoGuide />}
+      {isShareWorkspace() && <ShareBanner />}
       <CommandPalette />
       <div className="editorial-body">
         <ActivityBar />

@@ -1,4 +1,5 @@
-import { demoHref, isDemoWorkspace } from "../lib/workspace";
+import { demoHref, isDemoWorkspace, isShareWorkspace } from "../lib/workspace";
+import { ShareMenu } from "./ShareMenu";
 import { Upload, ChevronDown, MessageSquare } from "lucide-react";
 import { UploadButton } from "./UploadButton";
 import { ExportMenu } from "./ExportMenu";
@@ -18,11 +19,12 @@ export function TopBar() {
         </button>
         <div popover="auto" id="project-menu" className="project-popover">
           {isDemoWorkspace() && <button type="button" popoverTarget="sample-guide">Sample guide</button>}
-          <a href={isDemoWorkspace() ? "?" : demoHref()} target="_blank" rel="noopener noreferrer">{isDemoWorkspace() ? "Personal workspace ↗" : "Try demo project ↗"}</a>
+          <a href={isDemoWorkspace() || isShareWorkspace() ? "?" : demoHref()} target="_blank" rel="noopener noreferrer">{isDemoWorkspace() || isShareWorkspace() ? "Personal workspace ↗" : "Try demo project ↗"}</a>
         </div>
       </div>
       <UploadButton icon={<Upload />} label="Add media" />
       <ExportMenu />
+      {!isShareWorkspace() && <ShareMenu />}
       <button type="button" id="open-assistant" aria-expanded={assistantOpen} aria-controls="assistant-sidebar"
         className="assistant-toggle" onClick={() => useUiStore.getState().setPropertiesTab(assistantOpen ? null : "assistant")}>
         <MessageSquare size={16} aria-hidden />Assistant
