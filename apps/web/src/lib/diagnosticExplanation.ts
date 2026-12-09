@@ -1,4 +1,5 @@
 import type {Diagnostic, Timeline} from "@cutroom/engine";
+import {readableMessage} from "./clipLabel";
 
 export function explainDiagnostic(timeline: Timeline, finding: Diagnostic): {title: string; location: string; explanation: string} {
   const clips = finding.clipIds.flatMap(id => {const clip = timeline.clips[id]; return clip === undefined ? [] : [clip];}).sort((a, b) => a.start - b.start);
@@ -22,5 +23,5 @@ export function explainDiagnostic(timeline: Timeline, finding: Diagnostic): {tit
     "zero-length": "This clip has no playable duration. Review the edit before delivery.",
     "unused-asset": "This media is not used by the current cut. Keeping alternate footage may be intentional.",
   };
-  return {title: finding.message, location, explanation: explanations[finding.rule] ?? "Review this structural finding in context. The checker cannot decide editorial intent."};
+  return {title: readableMessage(finding, timeline), location, explanation: explanations[finding.rule] ?? "Review this structural finding in context. The checker cannot decide editorial intent."};
 }

@@ -13,6 +13,7 @@ import type { ClipVisual } from "../lib/diffView";
 import type { ConflictBand, ConflictGhost } from "../lib/mergeView";
 import { useClipsOnTrack, useEditorStore } from "../store";
 import { ClipBlock } from "./ClipBlock";
+import { clipPairLabels } from "../lib/clipLabel";
 
 interface TrackProps {
   readonly trackId: string;
@@ -39,7 +40,7 @@ interface BandChoice {
 }
 
 /** The same side-picks the merge list offers; wording must stay identical. */
-function bandChoices(conflict: Conflict): readonly BandChoice[] {
+function bandChoices(conflict: Conflict, result: MergeResult | null): readonly BandChoice[] {
   switch (conflict.kind) {
     case "assetField":
     case "trackField":
@@ -70,17 +71,19 @@ function bandChoices(conflict: Conflict): readonly BandChoice[] {
           choice: "remove",
         },
       ];
-    case "overlap":
+    case "overlap": {
+      const [a, b] = result === null ? [conflict.a, conflict.b] : clipPairLabels(conflict.a, conflict.b, result.merged);
       return [
         {
-          label: `Keep ${conflict.a}`,
+          label: `Keep ${a}`,
           choice: "a",
         },
         {
-          label: `Keep ${conflict.b}`,
+          label: `Keep ${b}`,
           choice: "b",
         },
       ];
+    }
     default: {
       const _exhaustive: never = conflict;
       return _exhaustive;
@@ -267,7 +270,7 @@ export const Track = memo(function Track({
                 >
                   {band.label}
                 </span>
-                {bandChoices(band.conflict).map((choice) => (
+                {bandChoices(band.conflict, mergeResult).map((choice) => (
                   <button
                     key={choice.label}
                     type="button"
