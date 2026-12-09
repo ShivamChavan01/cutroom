@@ -159,8 +159,10 @@ try {
   }
 
   // 6. Stop sharing: the link no longer opens.
-  owner.page.once("dialog", (dialog) => void dialog.accept());
+  // Stopping asks inside the panel; a native confirm would be a regression.
+  owner.page.once("dialog", (dialog) => { errors.push(`native dialog: ${dialog.message()}`); void dialog.dismiss(); });
   await second.dialog.getByRole("button", { name: "Stop sharing" }).click();
+  await second.dialog.getByRole("group", { name: "Stop sharing this project?" }).getByRole("button", { name: "Stop sharing" }).click();
   await second.dialog.getByText("Sharing stopped.").waitFor();
   const stopped = await newPage();
   await stopped.page.goto(first.link);

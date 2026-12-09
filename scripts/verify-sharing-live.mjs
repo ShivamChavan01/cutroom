@@ -103,15 +103,19 @@ try {
     await ownViewer.page.screenshot({ path: path.join(output, "3-own-footage-viewer.png") });
     await ownViewer.context.close();
     // Clean up: stop the test link.
-    editor.page.once("dialog", (dialog) => void dialog.accept());
+    // Stopping asks inside the panel; a native confirm would be a regression.
+    editor.page.once("dialog", (dialog) => { errors.push(`native dialog: ${dialog.message()}`); void dialog.dismiss(); });
     await own.dialog.getByRole("button", { name: "Stop sharing" }).click();
+    await own.dialog.getByRole("group", { name: "Stop sharing this project?" }).getByRole("button", { name: "Stop sharing" }).click();
     await own.dialog.getByText("Sharing stopped.").waitFor();
     await editor.context.close();
   }
 
   // 4. Stop the sample link; it stops opening.
-  owner.page.once("dialog", (dialog) => void dialog.accept());
+  // Stopping asks inside the panel; a native confirm would be a regression.
+  owner.page.once("dialog", (dialog) => { errors.push(`native dialog: ${dialog.message()}`); void dialog.dismiss(); });
   await sample.dialog.getByRole("button", { name: "Stop sharing" }).click();
+  await sample.dialog.getByRole("group", { name: "Stop sharing this project?" }).getByRole("button", { name: "Stop sharing" }).click();
   await sample.dialog.getByText("Sharing stopped.").waitFor();
   const stopped = await newPage();
   await stopped.page.goto(sample.link);

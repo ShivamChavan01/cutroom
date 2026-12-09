@@ -33,6 +33,7 @@ export function ShareMenu() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [confirmingStop, setConfirmingStop] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const abort = useRef<AbortController | null>(null);
   const [available, setAvailable] = useState(false);
@@ -50,14 +51,20 @@ export function ShareMenu() {
     const onPointerDown = (event: PointerEvent) => {
       if (!busy && rootRef.current?.contains(event.target as Node) === false) setOpen(false);
     };
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape" && !busy) setOpen(false); };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || busy) return;
+      if (confirmingStop) setConfirmingStop(false);
+      else setOpen(false);
+    };
     window.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, busy]);
+  }, [open, busy, confirmingStop]);
+
+  useEffect(() => { if (!open) setConfirmingStop(false); }, [open]);
 
   const branches = useMemo(() => repo === null ? [] : Object.keys(repo.branches), [repo]);
   const selected = (chosen ?? branches).filter((name) => branches.includes(name));
@@ -98,7 +105,7 @@ export function ShareMenu() {
   };
 
   const stop = async () => {
-    if (ownership === null || !window.confirm("Stop sharing? The link will stop working for everyone who has it.")) return;
+    if (ownership === null) return;
     setBusy(true); setError(null);
     try {
       await stopSharing(ownership);
@@ -107,7 +114,7 @@ export function ShareMenu() {
       setNotice("Sharing stopped. The link no longer opens this project.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not stop sharing.");
-    } finally { setBusy(false); }
+    } finally { setBusy(false); setConfirmingStop(false); }
   };
 
   const copy = async () => {
@@ -165,16 +172,35 @@ export function ShareMenu() {
             <Button size="sm" onClick={() => void copy()}>{copied ? <><Check /> Copied</> : <><Copy /> Copy</>}</Button>
           </div>}
 
-          <div className="share-actions">
-            {busy && progress !== null
-              ? <Button size="sm" variant="ghost" onClick={() => abort.current?.abort()}>Cancel</Button>
-              : link !== null && <button type="button" className="share-stop" disabled={busy} onClick={() => void stop()}>Stop sharing</button>}
-            <Button size="sm" variant="default" disabled={busy || selected.length === 0 || defaultBranch === null || (needsKey && publishKey.trim() === "")} onClick={() => void publish()}>
-              {busy ? "Publishing…" : link === null ? "Create link" : "Update link"}
-            </Button>
-          </div>
+          {confirmingStop && link !== null
+            ? <StopSharingConfirm busy={busy} onKeep={() => setConfirmingStop(false)} onStop={() => void stop()} />
+            : <div className="share-actions">
+              {busy && progress !== null
+                ? <Button size="sm" variant="ghost" onClick={() => abort.current?.abort()}>Cancel</Button>
+                : link !== null && <button type="button" className="share-stop" disabled={busy} onClick={() => { setError(null); setConfirmingStop(true); }}>Stop sharing</button>}
+              <Button size="sm" variant="default" disabled={busy || selected.length === 0 || defaultBranch === null || (needsKey && publishKey.trim() === "")} onClick={() => void publish()}>
+                {busy ? "Publishing…" : link === null ? "Create link" : "Update link"}
+              </Button>
+            </div>}
         </section>
       )}
+    </div>
+  );
+}
+
+/**
+ * Asks before a link is stopped, inside the share panel. Keeping the link is
+ * the focused choice, so Enter or a stray click never breaks a link people use.
+ */
+export function StopSharingConfirm({ busy, onKeep, onStop }: { busy: boolean; onKeep: () => void; onStop: () => void }) {
+  return (
+    <div className="share-confirm" role="group" aria-labelledby="share-confirm-title" aria-describedby="share-confirm-help">
+      <p id="share-confirm-title" className="share-confirm-title">Stop sharing this project?</p>
+      <p id="share-confirm-help" className="share-help">The link stops working for everyone who has it, right away. You can create a new link later, but it will have a different address.</p>
+      <div className="share-confirm-actions">
+        <Button size="sm" variant="ghost" autoFocus disabled={busy} onClick={onKeep}>Keep sharing</Button>
+        <Button size="sm" variant="destructive" disabled={busy} onClick={onStop}>{busy ? "Stopping…" : "Stop sharing"}</Button>
+      </div>
     </div>
   );
 }
