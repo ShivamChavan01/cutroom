@@ -56,10 +56,10 @@ Open the URL printed by Vite. The editor and sample work without credentials. [O
 
 ## Verification
 
-The November 21 review passed **2,996 tests across 109 files** on Node.js 24. The editor, engine and adversarial QA typechecks passed, and Vite built the production editor. Run the combined Vitest suite from the repository root.
+The December 10 run passed **3,037 tests across 115 files** on Node.js 26. The editor, engine and adversarial QA typechecks passed, and Vite built the production editor. Run the combined Vitest suite from the repository root.
 
 ```sh
 pnpm exec vitest run packages/engine apps/web scripts/measure-editor-performance.test.mjs qa/adversarial --maxWorkers=2
 ```
 
-`pnpm test` runs the engine suite. Deployment CI runs 746 web tests and 220 engine and measurement-script tests. The combined command also runs the 2,030 adversarial checks. [CI workflow](.github/workflows/pages.yml) · [Release checks](https://github.com/ShivamChavan01/cutroom/actions/runs/44811133890) · [Adversarial fixtures](qa/adversarial/README.md) · [November progress](PROGRESS.md) · [Demo limits](DEMO-LIMITATIONS.md)
+`pnpm test` runs the engine suite. Deployment CI runs 787 web tests and 220 engine and measurement-script tests. The combined command also runs the 2,030 adversarial checks. [CI workflow](.github/workflows/pages.yml) · [Release checks](https://github.com/ShivamChavan01/cutroom/actions/runs/44811133890) · [Adversarial fixtures](qa/adversarial/README.md) · [November progress](PROGRESS.md) · [Demo limits](DEMO-LIMITATIONS.md)
