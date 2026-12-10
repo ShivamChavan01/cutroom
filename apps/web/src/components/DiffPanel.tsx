@@ -3,6 +3,7 @@ import { lintDelta } from "@cutroom/engine";
 import { useVcsStore } from "../vcsStore";
 import { useEditorStore } from "../store";
 import { Button } from "./ui/button";
+import { clipLabel } from "../lib/clipLabel";
 
 /**
  * Diff view — an editor tab. Lists what changed between two commits,
@@ -17,29 +18,30 @@ export function DiffPanel() {
 
   const rows = useMemo(() => {
     if (diffOverlay === null) return [];
+    const name = (id: string) => clipLabel(id, diffOverlay.target, diffOverlay.base);
     return diffOverlay.diff.changes.map((change) => {
       switch (change.kind) {
         case "added":
-          return { id: change.clip.id, kind: "added" as const, text: `added ${change.clip.id}` };
+          return { id: change.clip.id, kind: "added" as const, text: `added ${name(change.clip.id)}` };
         case "removed":
-          return { id: change.clip.id, kind: "removed" as const, text: `removed ${change.clip.id}` };
+          return { id: change.clip.id, kind: "removed" as const, text: `removed ${name(change.clip.id)}` };
         case "moved":
           return {
             id: change.after.id,
             kind: "moved" as const,
-            text: `moved ${change.after.id} ${Math.round((change.after.start - change.before.start) / 100) / 10}s`,
+            text: `moved ${name(change.after.id)} ${Math.round((change.after.start - change.before.start) / 100) / 10}s`,
           };
         case "trimmed":
           return {
             id: change.after.id,
             kind: "trimmed" as const,
-            text: `trimmed ${change.after.id} (in ${Math.round(change.deltaIn / 100) / 10}s, dur ${Math.round(change.deltaDuration / 100) / 10}s)`,
+            text: `trimmed ${name(change.after.id)} (in ${Math.round(change.deltaIn / 100) / 10}s, dur ${Math.round(change.deltaDuration / 100) / 10}s)`,
           };
         case "edited":
           return {
             id: change.after.id,
             kind: "edited" as const,
-            text: `edited ${change.after.id} (${change.fields.join(", ")})`,
+            text: `edited ${name(change.after.id)} (${change.fields.join(", ")})`,
           };
       }
     });

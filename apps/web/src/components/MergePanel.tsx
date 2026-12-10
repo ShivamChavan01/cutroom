@@ -5,6 +5,7 @@ import { useEditorStore } from "../store";
 import { useVcsStore } from "../vcsStore";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
+import { clipLabel, clipPairLabels, readableMessage } from "../lib/clipLabel";
 
 function ConflictRow({conflict, result, onResolve}: {
   conflict: Conflict; result: MergeResult; onResolve: (key: string, choice: MergeChoice) => void;
@@ -25,18 +26,19 @@ function ConflictRow({conflict, result, onResolve}: {
     case "project":
       return <li className="merge-choice">Project {conflict.field}: {String(conflict.ours)} / {String(conflict.theirs)}<Button size="sm" onClick={() => choose("ours")}>Keep ours</Button><Button size="sm" onClick={() => choose("theirs")}>Take theirs</Button></li>;
     case "field":
-      return <li className="merge-choice"><span className="text-warn">[field]</span> {conflict.clipId}.{conflict.field}: ours {String(conflict.ours)} vs theirs {String(conflict.theirs)} <Button size="sm" onClick={() => choose("ours")}>Keep ours</Button><Button size="sm" onClick={() => choose("theirs")}>Take theirs</Button></li>;
+      return <li className="merge-choice"><span className="text-warn">[field]</span> {clipLabel(conflict.clipId, result.merged)}.{conflict.field}: ours {String(conflict.ours)} vs theirs {String(conflict.theirs)} <Button size="sm" onClick={() => choose("ours")}>Keep ours</Button><Button size="sm" onClick={() => choose("theirs")}>Take theirs</Button></li>;
     case "deleteModify":
-      return <li className="merge-choice">[delete-vs-edit] {conflict.clipId} was removed in one cut and edited in the other. <Button size="sm" onClick={() => choose("keep")}>Keep clip</Button><Button size="sm" variant="destructive" onClick={() => choose("remove")}>Remove clip</Button></li>;
+      return <li className="merge-choice">[delete-vs-edit] {clipLabel(conflict.clipId, result.merged)} was removed in one cut and edited in the other. <Button size="sm" onClick={() => choose("keep")}>Keep clip</Button><Button size="sm" variant="destructive" onClick={() => choose("remove")}>Remove clip</Button></li>;
     case "overlap": {
       const track = result.merged.tracks.find(item => item.id === conflict.trackId);
+      const [a, b] = clipPairLabels(conflict.a, conflict.b, result.merged);
       return <li className="merge-choice merge-overlap">
         <strong>Two edits place clips at overlapping times.</strong>
-        <p><code>{conflict.a}</code> and <code>{conflict.b}</code> overlap on {track?.kind ?? "video"} track {track?.name ?? conflict.trackId} from {(conflict.overlapStart / 1000).toFixed(2)}s to {(conflict.overlapEnd / 1000).toFixed(2)}s.</p>
+        <p><code>{a}</code> and <code>{b}</code> overlap on {track?.kind ?? "video"} track {track?.name ?? conflict.trackId} from {(conflict.overlapStart / 1000).toFixed(2)}s to {(conflict.overlapEnd / 1000).toFixed(2)}s.</p>
         <p>Choose which clip belongs in this cut. Keeping one removes the other; its timing stays unchanged.</p>
         <div className="merge-overlap-actions">
-          <div><Button size="sm" onClick={() => choose("a")}>Keep {conflict.a}</Button><small>Removes {conflict.b}</small></div>
-          <div><Button size="sm" onClick={() => choose("b")}>Keep {conflict.b}</Button><small>Removes {conflict.a}</small></div>
+          <div><Button size="sm" onClick={() => choose("a")}>Keep {a}</Button><small>Removes {b}</small></div>
+          <div><Button size="sm" onClick={() => choose("b")}>Keep {b}</Button><small>Removes {a}</small></div>
         </div>
       </li>;
     }
@@ -146,7 +148,7 @@ export function MergePanel() {
           <ul className="m-0 mt-1 list-none p-0">
             {delta?.introduced.map((diagnostic) => (
               <li key={diagnostic.key} className="text-muted">
-                [{diagnostic.rule}] {diagnostic.message}
+                [{diagnostic.rule}] {pending === null ? diagnostic.message : readableMessage(diagnostic, pending.result.merged, timeline)}
               </li>
             ))}
           </ul>
