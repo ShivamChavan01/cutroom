@@ -2,6 +2,7 @@ import { useState } from "react";
 import { resetProject } from "../lib/persistence/usePersistence";
 import { useSharedView } from "../lib/share/open";
 import { useUiStore } from "../uiStore";
+import { confirmAction } from "../lib/confirm";
 
 /** Shown when this tab opened a share link: what it is, and that edits stay here. */
 export function ShareBanner() {
@@ -10,7 +11,12 @@ export function ShareBanner() {
   const [message, setMessage] = useState<string | null>(null);
 
   const reset = async () => {
-    if (!window.confirm("Discard your changes to this shared project and load the latest published version?")) return;
+    if (!await confirmAction({
+      title: "Reload the published version?",
+      body: "Your changes to this shared project are discarded and the latest published version loads in their place.",
+      confirmLabel: "Discard and reload",
+      cancelLabel: "Keep my changes",
+    })) return;
     setResetting(true);
     const ok = await resetProject();
     setResetting(false);
