@@ -37,8 +37,9 @@ It does not establish general commercial editor reliability.
 - Keep-middle/keep-ending removes the other clip. No resolver shifts clips to hide
   a conflict. The explicit deletion is appropriate for this demonstration; it is
   not a full visual trim/retiming conflict editor.
-- MP4 rendering remains unavailable. Export produces timeline interchange files;
-  it does not bundle source media or export the entire commit graph.
+- Render MP4 needs a browser that can encode video with WebCodecs (recent Chrome or
+  Edge). It renders on the main thread, one frame at a time, so long cuts take
+  a while. Export does not bundle source media or export the entire commit graph.
 - AI availability/error checks use explicit HTTP fixtures and the actual client
   parser/UI. No paid model requests were made. Live generation quality, latency
   and current provider quota behavior were not verified in this pass. Hosted
