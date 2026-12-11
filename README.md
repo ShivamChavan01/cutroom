@@ -24,7 +24,7 @@ The November 2026 release added full-resolution editing copies for faster seekin
 | Review against a brief | Save a duration limit, protect a line of dialogue or specify an order for shots. Cutroom checks these against timeline placements. The right-hand Assistant can retrieve relevant timestamped notes and preview a proposed edit. You inspect the evidence and approve the change. Visual style and continuity still need human review. Hosted AI requests require reviewer access. [Production context](docs/production-context.md) |
 | Repeat an audio decision | Manually match gain on three clips from the same source and track. Select a fourth and **Properties → Audio** offers the same gain, with the three supporting edits. This suggestion runs locally for the current session. [Gain matching](docs/editor-guide.md#context-aware-gain-suggestions) |
 | Share a project | **Share** publishes the cuts you pick, every saved version they grew from and the footage they use. Anyone with the link can play each cut, browse its history and compare versions in their own workspace. Their changes stay on their device. **Update link** keeps the same URL and **Stop sharing** turns it off. The guided sample can be shared by anyone without a password, and those links last 7 days. Sharing your own footage needs the publish password during early access. [Sharing](docs/editor-guide.md#share-a-project-with-a-link) |
-| Resume and export | After **saved**, reopen the project with its undo history, versions and pending merge choices. Download timeline decisions as OpenTimelineIO, CMX3600 EDL or Cutroom JSON. Source media stays local. The Final Cut Pro XML option has a known compatibility issue. [Storage and recovery](docs/editor-guide.md#data-isolation-and-refresh) · [Known issues](#known-issues) |
+| Resume and export | After **saved**, reopen the project with its undo history, versions and pending merge choices. Render the cut to an MP4 with sound in the browser, matching the preview, or download timeline decisions as OpenTimelineIO, CMX3600 EDL or Cutroom JSON. Source media stays local. The Final Cut Pro XML option has a known compatibility issue. [Storage and recovery](docs/editor-guide.md#data-isolation-and-refresh) · [Known issues](#known-issues) |
 
 ## Engineering behind the editor
 
@@ -56,10 +56,10 @@ Open the URL printed by Vite. The editor and sample work without credentials. [O
 
 ## Verification
 
-The December 10 run passed **3,037 tests across 115 files** on Node.js 26. The editor, engine and adversarial QA typechecks passed, and Vite built the production editor. Run the combined Vitest suite from the repository root.
+The December 11 run passed **3,090 tests across 121 files** on Node.js 26. The editor, engine and adversarial QA typechecks passed, and Vite built the production editor. Run the combined Vitest suite from the repository root.
 
 ```sh
 pnpm exec vitest run packages/engine apps/web scripts/measure-editor-performance.test.mjs qa/adversarial --maxWorkers=2
 ```
 
-`pnpm test` runs the engine suite. Deployment CI runs 787 web tests and 220 engine and measurement-script tests. The combined command also runs the 2,030 adversarial checks. [CI workflow](.github/workflows/pages.yml) · [Release checks](https://github.com/ShivamChavan01/cutroom/actions/runs/44811133890) · [Adversarial fixtures](qa/adversarial/README.md) · [November progress](PROGRESS.md) · [Demo limits](DEMO-LIMITATIONS.md)
+`pnpm test` runs the engine suite. Deployment CI runs 840 web tests and 220 engine and measurement-script tests. The combined command also runs the 2,030 adversarial checks. [CI workflow](.github/workflows/pages.yml) · [Release checks](https://github.com/ShivamChavan01/cutroom/actions/runs/44811133890) · [Adversarial fixtures](qa/adversarial/README.md) · [November progress](PROGRESS.md) · [Demo limits](DEMO-LIMITATIONS.md)

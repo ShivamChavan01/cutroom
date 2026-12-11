@@ -170,8 +170,14 @@ access-required, request, provider-error and proposal-review states are explicit
 No prerecorded response is presented as a live model result. The assistant sees
 structured timeline information and findings, not footage or audio.
 
-**Export timeline** downloads OTIO, FCPXML, EDL or native JSON. It does not render
-an MP4, package source media, or export the complete commit graph.
+**Export timeline** downloads OTIO, FCPXML, EDL or native JSON, or renders the cut
+with **Render MP4**. The render runs in the browser with WebCodecs and matches the
+program monitor: the same layers, transforms, gaps and mix, at full or half size.
+It renders the timeline as it is on screen, including edits not saved as a version,
+and leaves out tracks hidden or muted in the view. Missing or undecodable media stop
+the render before a file is chosen. Chrome and Edge save straight to the chosen file;
+other browsers download it when the render finishes. Export does not package source
+media or the complete commit graph.
 
 Desktop editing is checked at 1440×900, 1366×768, 1280×800 and 1024×768. Panels
 remain resizable; larger monitors give the preview and inspector more room.
@@ -266,7 +272,7 @@ merge UI is. Collab infra (`apps/server`) is not built yet.
   the memory cost and browsers already decode natively. Revisit for pixel
   pipelines, not for this layer.
 - **Yjs live collab + server** — not built.
-- **Video rendering** — exports are timelines. The optional MP4 editing copy contains one source video. Finishing a sequence requires a separate rendering tool.
+- **Render effects** — Render MP4 draws what the preview shows: layers, transforms and the audio mix. There are no transitions, colour or audio effects to render, and audio is resampled linearly to 48 kHz.
 
 ## Run it
 

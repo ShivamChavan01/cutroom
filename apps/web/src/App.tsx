@@ -15,6 +15,7 @@ import { ActivityFeed } from "./components/ActivityFeed";
 import { SidePanel } from "./components/SidePanel";
 import { CommandPalette } from "./components/CommandPalette";
 import { ConfirmDialog } from "./components/ConfirmDialog";
+import { RenderDialog } from "./components/RenderDialog";
 import { StatusBar } from "./components/StatusBar";
 import { ActivityBar } from "./components/ActivityBar";
 import { TopBar } from "./components/TopBar";
@@ -121,6 +122,7 @@ export function App() {
       {isShareWorkspace() && <ShareBanner />}
       <CommandPalette />
       <ConfirmDialog />
+      <RenderDialog />
       <div className="editorial-body">
         <ActivityBar />
         <Group groupRef={group} orientation="horizontal" defaultLayout={{ properties: 0, viewer: 100, assistant: 0 }}

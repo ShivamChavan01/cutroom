@@ -525,6 +525,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .confirm-dialog { margin: auto; width: min(400px, calc(100vw - 32px)); padding: 0; border: 1px solid color-mix(in srgb, var(--color-destructive) 40%, var(--color-border)); border-radius: 10px; background: var(--color-card); color: var(--color-foreground); box-shadow: 0 16px 48px #0009; }
 .confirm-dialog.is-neutral { border-color: var(--color-border); }
 .confirm-dialog-inner input[type="text"] { width: 100%; font-size: 13px; }
+.render-sizes { display: grid; gap: 6px; border: 0; padding: 0; margin: 0; font-size: 12px; }
+.render-sizes label { display: flex; align-items: center; gap: 8px; }
 .confirm-dialog::backdrop { background: #000a; }
 .confirm-dialog-inner { display: grid; gap: 10px; padding: 18px; }
 .confirm-dialog-inner h2 { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
