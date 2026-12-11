@@ -14,6 +14,7 @@ import { EditorArea } from "./components/EditorArea";
 import { ActivityFeed } from "./components/ActivityFeed";
 import { SidePanel } from "./components/SidePanel";
 import { CommandPalette } from "./components/CommandPalette";
+import { ConfirmDialog } from "./components/ConfirmDialog";
 import { StatusBar } from "./components/StatusBar";
 import { ActivityBar } from "./components/ActivityBar";
 import { TopBar } from "./components/TopBar";
@@ -119,6 +120,7 @@ export function App() {
       {isDemoWorkspace() && <DemoGuide />}
       {isShareWorkspace() && <ShareBanner />}
       <CommandPalette />
+      <ConfirmDialog />
       <div className="editorial-body">
         <ActivityBar />
         <Group groupRef={group} orientation="horizontal" defaultLayout={{ properties: 0, viewer: 100, assistant: 0 }}

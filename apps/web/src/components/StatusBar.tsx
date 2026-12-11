@@ -12,6 +12,7 @@ import { useEditorStore, usePlayhead } from "../store";
 import { indexedClipCount } from "../lib/clipIndex";
 import { useVcsStore } from "../vcsStore";
 import { Button } from "./ui/button";
+import { confirmAction } from "../lib/confirm";
 
 /**
  * Status bar: branch (or detached commit), dirty state, issue count,
@@ -80,8 +81,13 @@ export function StatusBar() {
           <Button
             size="sm"
             variant="destructive"
-            onClick={() => {
-              if (window.confirm("Reset the project and discard the stored data?")) {
+            onClick={async () => {
+              if (await confirmAction({
+                title: "Reset this project?",
+                body: "The stored project data is discarded and the editor starts fresh. Export the raw data first if you might need it.",
+                confirmLabel: "Reset project",
+                cancelLabel: "Keep data",
+              })) {
                 void resetProject();
               }
             }}

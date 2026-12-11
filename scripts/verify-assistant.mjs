@@ -19,6 +19,8 @@ page.on("pageerror", (error) => errors.push(error.message));
 const checkpoints = [];
 const plan = { summary: "There is a one-second gap before the second clip. Moving it to 3 seconds closes the gap without removing footage.", ops: [{ type: "moveClip", clipId: "ai-second", start: 3000 }] };
 let mode = "config-error";
+// The send button stays disabled until the server reports a configured provider, so stub that too.
+await page.route("**/api/assistant/config", (route) => route.fulfill({ json: { provider: "OpenAI", model: "qa-fixture", configured: true, accessRequired: false } }));
 await page.route("**/api/assistant/propose", async (route) => {
   const request = route.request().postDataJSON();
   assert.ok(request.prompt);
@@ -51,6 +53,7 @@ try {
   });
   await openProjectTool(page, "Issues");
   await page.getByRole("button", { name: "Explain issues with AI", exact: true }).click();
+  await page.locator("#assistant-prompt").fill("Explain the issues and propose fixes.");
   const generate = page.getByRole("button", { name: "Explain & propose fixes", exact: true });
   await generate.click();
   await page.getByRole("alert").filter({ hasText: "OPENAI_API_KEY" }).waitFor();

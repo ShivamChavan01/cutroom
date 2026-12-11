@@ -14,6 +14,7 @@ import { useEditorStore } from "../store";
 import { useUiStore } from "../uiStore";
 import { useVcsStore } from "../vcsStore";
 import { Button } from "./ui/button";
+import { showNotice } from "../lib/confirm";
 import { Input } from "./ui/input";
 
 function DiffCompare({
@@ -198,7 +199,7 @@ export function VersionControl() {
         <p>Viewing saved version “{current.message}”</p>
         <Button size="sm" onClick={() => {
           try { store.checkoutBranch(repo.currentBranch); }
-          catch (error) { window.alert(error instanceof Error ? error.message : "Could not return to the cut"); }
+          catch (error) { void showNotice("Could not return to the cut", error instanceof Error ? error.message : "Something went wrong."); }
         }}>Return to {repo.currentBranch}</Button>
       </div>}
       {dirty > 0 ? <div className="vcs-section save-version">
@@ -207,7 +208,7 @@ export function VersionControl() {
           event.preventDefault();
           if (!message.trim()) return;
           try { store.commitCurrent(message.trim()); setMessage(""); }
-          catch (error) { window.alert(error instanceof Error ? error.message : "Could not save version"); }
+          catch (error) { void showNotice("Could not save the version", error instanceof Error ? error.message : "Something went wrong."); }
         }}>
           <label className="vcs-field">What changed?
             <Input placeholder="Describe your edit" value={message} onChange={event => setMessage(event.target.value)} />
@@ -242,7 +243,7 @@ export function VersionControl() {
             return (
               <li key={commit.id}>
                 <button
-                  onClick={() => { try { store.viewCommit(commit.id); } catch (error) { window.alert(error instanceof Error ? error.message : "Checkout failed"); } }}
+                  onClick={() => { try { store.viewCommit(commit.id); } catch (error) { void showNotice("Could not open this version", error instanceof Error ? error.message : "Something went wrong."); } }}
                   title={`Check out ${commit.id} and view its timeline`}
                   className={`vcs-commit${viewing ? " vcs-commit-viewing" : ""}`}
                 >
@@ -322,7 +323,7 @@ export function VersionControl() {
                   if (current !== null) setMergeFeedback({repo: current, message: outcome === "up-to-date" ? "Already up to date. No new edits to combine." : `Fast-forwarded ${current.currentBranch} to ${current.branches[current.currentBranch]}. No extra commit was created.`});
                 }
               } catch (error) {
-                alert(error instanceof Error ? error.message : "merge failed");
+                void showNotice("Could not start the merge", error instanceof Error ? error.message : "Something went wrong.");
               }
             }}
           >

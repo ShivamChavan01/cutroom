@@ -45,6 +45,7 @@ async function capture(page, name) {
 async function decoded(page) {
   await page.waitForFunction(() => [...document.querySelectorAll("video")].some((video) =>
     getComputedStyle(video).display !== "none" && video.readyState >= 2 && video.videoWidth > 0 && !video.error));
+  await openProjectTool(page, "Media");
   await page.waitForFunction(() => [...document.querySelectorAll(".media-poster-image")].some((image) => image.naturalWidth > 0));
   assert.equal(await page.getByText(/Media not local yet/).count(), 0);
 }
@@ -60,6 +61,7 @@ async function fittedLayout(page) {
     return frame.height > 0 && frame.top >= bounds.top - epsilon && frame.bottom <= bounds.bottom + epsilon
       && frame.left >= bounds.left - epsilon && frame.right <= bounds.right + epsilon;
   });
+  await openProjectTool(page, "Media");
   const layout = await page.evaluate(() => {
     const video = [...document.querySelectorAll("video")].find((item) => getComputedStyle(item).display !== "none");
     const preview = document.querySelector(".preview-player");

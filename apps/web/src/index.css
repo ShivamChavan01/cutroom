@@ -23,7 +23,7 @@ button { cursor: pointer; transition: background-color 120ms, color 120ms, borde
 button:disabled { cursor: default; }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #638bff; outline-offset: 2px; }
 input, select { color-scheme: dark; color: #e3e3e3; }
-input[type="number"], input[type="text"], input[type="search"], select { min-width: 0; border: 1px solid #363636; border-radius: 5px; background: #141414; padding: 6px 8px; }
+input[type="number"], input[type="text"], input[type="search"], input[type="password"], select { min-width: 0; border: 1px solid #363636; border-radius: 5px; background: #141414; padding: 6px 8px; }
 input[type="range"] { accent-color: #638bff; min-width: 0; }
 input::placeholder { color: #8b8b8b; }
 .studio-shell { --timeline-track-height: 74px; background: #141414; }
@@ -456,7 +456,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .project-popover > button, .project-popover > a { display: block; width: 100%; padding: 8px 12px; text-align: left; font-size: 12px; color: var(--color-muted); }
 .project-popover > :is(button,a):hover { background: var(--color-raised); color: var(--color-foreground); }
 .demo-guide[popover]:not(:popover-open) { display: none; }
-.demo-guide:popover-open { display: grid; width: min(370px, 85vw); min-width: 0; gap: 12px; padding: 16px; }
+/* Top right, over the preview: the steps point at the Versions panel on the left, so the guide must not cover it. */
+.demo-guide:popover-open { inset: 51px 16px auto auto; display: grid; width: min(370px, 85vw); min-width: 0; gap: 12px; padding: 16px; }
 .demo-guide:popover-open .demo-guide-actions { flex-direction: row; }
 .demo-guide:popover-open .demo-reset { justify-self: start; }
 .tool-project-content { flex: 1; min-height: 0; }
@@ -520,6 +521,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .share-cut-name { font-weight: 600; }
 .share-cut-message { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-muted); }
 .share-opening { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--color-muted); }
+.share-opening input { flex: 0 1 190px; font-size: 12px; }
+.confirm-dialog { margin: auto; width: min(400px, calc(100vw - 32px)); padding: 0; border: 1px solid color-mix(in srgb, var(--color-destructive) 40%, var(--color-border)); border-radius: 10px; background: var(--color-card); color: var(--color-foreground); box-shadow: 0 16px 48px #0009; }
+.confirm-dialog.is-neutral { border-color: var(--color-border); }
+.confirm-dialog-inner input[type="text"] { width: 100%; font-size: 13px; }
+.confirm-dialog::backdrop { background: #000a; }
+.confirm-dialog-inner { display: grid; gap: 10px; padding: 18px; }
+.confirm-dialog-inner h2 { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+.confirm-dialog-inner p { font-size: 12px; line-height: 1.5; color: var(--color-muted); }
+.confirm-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 .share-warning { font-size: 12px; line-height: 1.5; color: var(--color-warn); }
 .share-error, .share-panel [role="alert"] { font-size: 12px; line-height: 1.5; color: var(--color-destructive); }
 .share-notice { font-size: 12px; line-height: 1.5; color: var(--color-success); }

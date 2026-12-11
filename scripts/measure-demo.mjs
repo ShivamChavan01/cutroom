@@ -51,9 +51,9 @@ try {
       await openSampleGuide(demo); await demo.getByRole("button", {name: "See two versions", exact: true}).click();
       await openSampleGuide(demo); await demo.getByRole("button", {name: "Compare edits", exact: true}).click();
       await openSampleGuide(demo); await demo.getByRole("button", {name: "Merge versions", exact: true}).click();
-      await demo.getByRole("button", {name: "Keep middle", exact: true}).waitFor();
+      await demo.getByRole("button", {name: "Keep motion.mp4 (middle)", exact: true}).waitFor();
       await demo.screenshot({path: path.join(output, "conflict-built.png")});
-      await demo.getByRole("button", {name: "Keep middle", exact: true}).click();
+      await demo.getByRole("button", {name: "Keep motion.mp4 (middle)", exact: true}).click();
       await demo.getByPlaceholder("merge commit message", {exact: true}).fill("Production bundle smoke test");
       await demo.getByRole("button", {name: "Commit merge", exact: true}).click();
       await openSampleGuide(demo); await demo.getByRole("button", {name: "Inspect findings", exact: true}).click();

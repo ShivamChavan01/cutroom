@@ -4,6 +4,7 @@ import { nextCut, previousCut } from "./timecode";
 import { resetProject } from "./persistence/usePersistence";
 import { useEditorStore } from "../store";
 import { useUiStore } from "../uiStore";
+import { confirmAction } from "./confirm";
 
 export interface PaletteAction {
   readonly id: string;
@@ -133,13 +134,14 @@ export function buildActions(): PaletteAction[] {
       id: "reset-project",
       label: "Reset project",
       run: () => {
-        if (
-          window.confirm(
-            "Reset the project? The stored project and the undo history are discarded.",
-          )
-        ) {
-          void resetProject();
-        }
+        void confirmAction({
+          title: "Reset the project?",
+          body: "The stored project and the undo history are discarded.",
+          confirmLabel: "Reset project",
+          cancelLabel: "Keep project",
+        }).then((confirmed) => {
+          if (confirmed) void resetProject();
+        });
       },
     },
     {

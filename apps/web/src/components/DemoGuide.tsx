@@ -6,6 +6,7 @@ import {head} from "../lib/vcs";
 import {resetProject} from "../lib/persistence/usePersistence";
 import {describeDemo} from "../lib/demo/guide";
 import {Button} from "./ui/button";
+import {confirmAction} from "../lib/confirm";
 
 export function DemoGuide() {
   const dismiss = () => document.getElementById("sample-guide")?.hidePopover();
@@ -40,7 +41,15 @@ export function DemoGuide() {
     } catch (cause) {setError(cause instanceof Error ? cause.message : "Could not continue the sample.");}
   };
   const reset = async () => {
-    if (!window.confirm("Reset only the sample workspace? Sample edits and any pending merge will be discarded. Your personal project is untouched.")) return;
+    const confirmed = await confirmAction({
+      title: "Reset the sample?",
+      body: "Sample edits and any pending merge are discarded. Your personal project is untouched.",
+      confirmLabel: "Reset sample",
+      cancelLabel: "Keep edits",
+    });
+    // Opening a modal dialog closes popovers, so bring the guide back where the user left it.
+    try { document.getElementById("sample-guide")?.showPopover(); } catch { /* already open */ }
+    if (!confirmed) return;
     setResetting(true);
     const ok = await resetProject();
     setResetting(false);

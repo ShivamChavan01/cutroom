@@ -12,6 +12,7 @@ import { useEditorStore } from "../store";
 import { formatTime } from "../theme";
 import { useUiStore } from "../uiStore";
 import { Button } from "./ui/button";
+import { promptText } from "../lib/confirm";
 import { Film, Grid2X2, History, Image as ImageIcon, GitBranch, List, Music, Search, Tag, Upload, X } from "lucide-react";
 import { UploadButton } from "./UploadButton";
 import { EditingCopyControl } from "./EditingCopyControl";
@@ -112,8 +113,13 @@ function MediaPanel() {
     }
   };
 
-  const editTags = (asset: Asset) => {
-    const input = window.prompt("Tags separated by commas", asset.tags?.join(", ") ?? "");
+  const editTags = async (asset: Asset) => {
+    const input = await promptText({
+      title: `Tags for ${asset.name}`,
+      body: "Separate tags with commas. Tags help you find media in search.",
+      confirmLabel: "Save tags",
+      input: {label: "Tags", value: asset.tags?.join(", ") ?? ""},
+    });
     if (input === null) return;
     try {
       useEditorStore.getState().dispatch({type: "setAssetTags", assetId: asset.id, tags: parseMediaTags(input)});
@@ -174,7 +180,7 @@ function MediaPanel() {
                       <code>{asset.id}</code>
                       {asset.kind === "video" && <EditingCopyControl asset={asset} />}
                     </details>
-                    <button className="media-tag-button" aria-label={`Tag ${label}`} title="Edit media tags. Undo and Redo include tag changes." onClick={() => editTags(asset)}><Tag size={11} aria-hidden />{asset.tags?.join(", ") || "Add tag"}</button>
+                    <button className="media-tag-button" aria-label={`Tag ${label}`} title="Edit media tags. Undo and Redo include tag changes." onClick={() => void editTags(asset)}><Tag size={11} aria-hidden />{asset.tags?.join(", ") || "Add tag"}</button>
                   </li>
                 );
               })}

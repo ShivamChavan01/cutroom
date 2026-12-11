@@ -1,4 +1,4 @@
-import { openProjectMenu, openProjectTool, openSampleGuide } from "./project-navigation.mjs";
+import { openProjectMenu, openProjectTool, openSampleGuide, answerInApp } from "./project-navigation.mjs";
 import assert from "node:assert/strict";
 import {mkdir, writeFile} from "node:fs/promises";
 import path from "node:path";
@@ -45,11 +45,11 @@ async function startMerge(page) {
   await page.keyboard.press("Enter");
   await openSampleGuide(page); await page.getByRole("button", {name: "Compare edits", exact: true}).click();
   await openSampleGuide(page); await page.getByRole("button", {name: "Merge versions", exact: true}).click();
-  await page.getByRole("button", {name: "Keep middle", exact: true}).waitFor();
+  await page.getByRole("button", {name: "Keep motion.mp4 (middle)", exact: true}).waitFor();
 }
 async function reset(page) {
-  page.once("dialog", d => d.accept());
   await openSampleGuide(page); await page.getByRole("button", {name: "Reset sample", exact: true}).click();
+  await answerInApp(page, "Reset sample");
   await page.getByRole("button", {name: "See two versions", exact: true}).waitFor();
   await decoded(page);
 }
@@ -94,13 +94,13 @@ try {
     assert.equal(pending.pending.result, undefined, "Results must be replayed, not trusted from storage");
     await shot(page, `conflict-${width}`);
     assert.match(await page.locator(".merge-overlap").innerText(), /4.00s to 5.00s/);
-    assert.match(await page.locator(".merge-overlap").innerText(), /Removes ending/);
+    assert.match(await page.locator(".merge-overlap").innerText(), /Removes motion\.mp4 \(ending\)/);
     assert.equal(await page.getByRole("button", {name: "Commit merge", exact: true}).isDisabled(), true);
     // Before resolution, reload must reconstruct the actual conflict.
     await page.reload(); await decoded(page);
-    await page.getByRole("button", {name: "Keep middle", exact: true}).waitFor();
-    assert.match(await page.locator("footer").innerText(), /Merge pending.*1 unresolved/);
-    await page.getByRole("button", {name: "Keep middle", exact: true}).click();
+    await page.getByRole("button", {name: "Keep motion.mp4 (middle)", exact: true}).waitFor();
+    assert.match(await page.locator("footer").filter({hasText: "⎇"}).innerText(), /Merge pending.*1 unresolved/);
+    await page.getByRole("button", {name: "Keep motion.mp4 (middle)", exact: true}).click();
     await saved(page);
     const chosen = JSON.parse(await stored(page));
     assert.equal(chosen.pending.resolutions.length, 1);
@@ -187,7 +187,7 @@ try {
   assert.equal(partlyChosen.pending.resolutions.length, 1);
   await partial.reload(); await decoded(partial);
   assert.equal(await partial.getByRole("button", {name: "Keep ours", exact: true}).count(), 0);
-  await partial.getByRole("button", {name: "Keep middle", exact: true}).click(); await saved(partial);
+  await partial.getByRole("button", {name: "Keep motion.mp4 (middle)", exact: true}).click(); await saved(partial);
   await partial.reload(); await decoded(partial);
   assert.equal(JSON.parse(await stored(partial)).pending.resolutions.length, 2);
   await partial.getByPlaceholder("merge commit message", {exact: true}).fill("Reviewed title and timing");
@@ -216,8 +216,8 @@ try {
   await recovery.getByText(/Stored project could not be loaded/).waitFor();
   assert.equal(await stored(recovery), "not-json");
   await shot(recovery, "corrupt-project-rescue");
-  recovery.once("dialog", d => d.accept());
   await recovery.getByRole("button", {name: "Reset project", exact: true}).click();
+  await answerInApp(recovery, "Reset project");
   await decoded(recovery);
   await recovery.reload(); await decoded(recovery);
   await recoveryCtx.close();
@@ -234,7 +234,7 @@ try {
     }
     await page.goto(new URL("?demo=1", target).href); await page.locator(".demo-guide").waitFor({state: "attached"});
     if (failure === "storage") {
-      await decoded(page); assert.match(await page.locator("footer").innerText(), /storage unavailable/);
+      await decoded(page); assert.match(await page.locator("footer").filter({hasText: "⎇"}).innerText(), /storage unavailable/);
     } else {
       await page.waitForFunction(() => [...document.querySelectorAll("audio")].some(a => a.readyState >= 2));
       await page.getByRole("alert").filter({hasText: "Could not decode motion.mp4"}).waitFor();

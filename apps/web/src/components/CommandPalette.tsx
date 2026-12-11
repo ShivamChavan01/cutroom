@@ -56,6 +56,8 @@ export function CommandPalette() {
                 event.preventDefault();
                 setCursor((c) => Math.max(c - 1, 0));
               } else if (event.key === "Enter" && active !== undefined) {
+                // Enter must not carry over to whatever the command focuses next.
+                event.preventDefault();
                 active.run();
                 setOpen(false);
               }

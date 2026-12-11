@@ -1,4 +1,4 @@
-import { openProjectMenu, openProjectTool, openSampleGuide } from "./project-navigation.mjs";
+import { openProjectMenu, openProjectTool, openSampleGuide, answerInApp } from "./project-navigation.mjs";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -49,10 +49,11 @@ try {
     personal.on("request", request => {if (/\/demo\/.*\.(mp4|wav)/.test(request.url())) mediaRequests.push(request.url());});
     const start = performance.now();
     await personal.goto(target);
+    await openProjectTool(personal, "Media");
     await personal.waitForSelector(".media-empty");
     const pageReadyMs = performance.now() - start;
     assert.equal(mediaRequests.length, 0, "Personal startup must not request demo media");
-    assert.match(await personal.locator("footer").innerText(), /nothing to verify/);
+    assert.match(await personal.locator("footer").filter({hasText: "⎇"}).innerText(), /nothing to verify/);
     await openProjectTool(personal, "Issues");
     assert.match(await personal.locator('[aria-label="diagnostics"]').first().innerText(), /No clips to verify/);
     await openProjectTool(personal, "Media");
@@ -119,7 +120,7 @@ try {
     assert.equal(pending.result.conflicts[0].overlapEnd, 5000);
     assert.equal(await demo.getByRole("button", {name: "Commit merge", exact: true}).isDisabled(), true);
     await capture(demo, `conflict-${width}`);
-    await demo.getByRole("button", {name: "Keep middle", exact: true}).click();
+    await demo.getByRole("button", {name: "Keep motion.mp4 (middle)", exact: true}).click();
     assert.equal((await state(demo)).pending.result.clean, true);
     await demo.getByPlaceholder("merge commit message", {exact: true}).fill("Resolve timing conflict deliberately");
     await demo.getByRole("button", {name: "Commit merge", exact: true}).click();
@@ -148,11 +149,11 @@ try {
     await until(demo, async id => (await import("/src/store.ts")).useEditorStore.getState().timeline.assets[id] !== undefined, personalAssetId);
     await saved(demo);
     // Reset cancellation preserves the merged project; accepted reset affects only demo.
-    demo.once("dialog", dialog => dialog.dismiss());
     await openSampleGuide(demo); await demo.getByRole("button", {name: "Reset sample", exact: true}).click();
+    await answerInApp(demo, "Keep edits");
     assert.deepEqual((await state(demo)).repo, after.repo);
-    demo.once("dialog", dialog => dialog.accept());
     await openSampleGuide(demo); await demo.getByRole("button", {name: "Reset sample", exact: true}).click();
+    await answerInApp(demo, "Reset sample");
     await until(demo, async () => Object.keys((await import("/src/vcsStore.ts")).useVcsStore.getState().repo.commits).length === 4);
     await saved(demo);
     assert.deepEqual((await state(personal)).timeline, personalBefore.timeline);

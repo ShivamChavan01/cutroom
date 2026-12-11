@@ -1,4 +1,4 @@
-import { openProjectTool, openSampleGuide } from "./project-navigation.mjs";
+import { openProjectTool, openSampleGuide, answerInApp } from "./project-navigation.mjs";
 import assert from "node:assert/strict";
 import {mkdir, readFile, writeFile} from "node:fs/promises";
 import path from "node:path";
@@ -93,9 +93,11 @@ try {
         return request;
       };
     });
+    await openProjectTool(page, "Properties");
     const start = page.getByRole("spinbutton", {name: "Clip start seconds", exact: true});
     await start.fill("0.1"); await start.press("Enter"); await commit(page, "First snapshot");
     await page.waitForFunction(() => window.qaHeld === true);
+    await openProjectTool(page, "Properties");
     await start.fill("0.2"); await start.press("Enter"); await commit(page, "Second snapshot");
     await page.evaluate(() => {window.qaRelease = true;});
     const stored = await project(page);
@@ -176,7 +178,7 @@ try {
     });
     await upload(page); await page.waitForFunction(() => window.qaWriteHeld === true);
     if (action === "reset") {
-      page.once("dialog", dialog => dialog.accept()); await openSampleGuide(page); await page.getByRole("button", {name: "Reset sample", exact: true}).click();
+      await openSampleGuide(page); await page.getByRole("button", {name: "Reset sample", exact: true}).click(); await answerInApp(page, "Reset sample");
       await page.getByRole("button", {name: "See two versions", exact: true}).waitFor();
     } else {
       await checkout(page, "alternate"); if (action === "away-and-back") await checkout(page, "main");

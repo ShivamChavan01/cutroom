@@ -1,4 +1,4 @@
-import { openProjectTool } from "./project-navigation.mjs";
+import { openProjectTool, answerInApp } from "./project-navigation.mjs";
 import assert from "node:assert/strict";
 import {mkdir, writeFile} from "node:fs/promises";
 import path from "node:path";
@@ -20,6 +20,7 @@ page.on("pageerror", error => errors.push(error.message));
 async function saved() {await page.locator('[data-save-status="saved"]').waitFor();}
 async function select(id) {
   await page.getByRole("button", {name: `clip ${id}`, exact: true}).click();
+  await openProjectTool(page, "Properties");
   await page.getByRole("tab", {name: "Clip", exact: true}).click();
 }
 async function author(id, expected) {
@@ -66,6 +67,7 @@ try {
   await select("opening"); await start("0.4"); await commit("QA main cut");
   await author("opening", "QA main editor");
   const mainHead = (await project()).repo.branches.main;
+  await openProjectTool(page, "Versions");
   await page.getByText("Create another cut", {exact: true}).click();
   await page.getByLabel("Switch to this cut").uncheck();
   await page.getByLabel("Cut name", {exact: true}).fill("qa-feature");
@@ -102,7 +104,7 @@ try {
   await versions(); if (!await page.getByRole("combobox", {name: "Merge source", exact: true}).isVisible()) await page.getByText("Combine cuts", {exact: true}).click();
   await page.getByRole("combobox", {name: "Merge source", exact: true}).selectOption("alternate");
   await page.getByRole("button", {name: "Merge", exact: true}).click();
-  await page.getByRole("button", {name: "Keep middle", exact: true}).click();
+  await page.getByRole("button", {name: "Keep motion.mp4 (middle)", exact: true}).click();
   await page.getByPlaceholder("merge commit message", {exact: true}).fill("QA attribution merge");
   await page.getByRole("button", {name: "Commit merge", exact: true}).click(); await saved();
   const merged = await project(), mergeCommit = merged.repo.commits[merged.repo.branches.main];
@@ -111,8 +113,7 @@ try {
   await author("opening", "QA feature editor"); await author("middle", "Editor A"); await author("score", "Demo");
   passed("two-parent merge preserves clip-specific provenance");
   await openProjectTool(page, "Media");
-  page.once("dialog", dialog => dialog.accept("attribution"));
-  await page.getByRole("button", {name: "Tag motion.mp4", exact: true}).click(); await commit("QA metadata only");
+  await page.getByRole("button", {name: "Tag motion.mp4", exact: true}).click(); await answerInApp(page, "Save tags", "attribution"); await commit("QA metadata only");
   await page.reload(); await saved(); await author("opening", "QA feature editor"); await author("score", "Demo");
   await page.screenshot({path: path.join(output, "committed-authors-restored.png")});
   passed("metadata-only commits do not take authorship of unchanged clips");
