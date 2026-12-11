@@ -87,7 +87,21 @@ export interface MixInput {
   readonly startFrame: number;
   readonly frames: number;
   readonly gain: number;
+  /** Synchronous: returns what has been decoded, silence past the end. */
   read(frames: number): [Float32Array, Float32Array];
+  /** Decodes ahead so the next `read(frames)` has real samples. Absent for inputs that are always ready. */
+  fill?(frames: number): Promise<void>;
+  close?(): void;
+}
+
+/** Awaits each input's decoding for the part of the window it overlaps, so mixWindow can stay synchronous. */
+export async function prepareWindow(windowStart: number, windowFrames: number, inputs: readonly MixInput[]): Promise<void> {
+  const windowEnd = windowStart + windowFrames;
+  for (const input of inputs) {
+    const from = Math.max(windowStart, input.startFrame);
+    const to = Math.min(windowEnd, input.startFrame + input.frames);
+    if (to > from) await input.fill?.(to - from);
+  }
 }
 
 /**
