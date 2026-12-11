@@ -1,4 +1,4 @@
-import { openProjectTool } from "./project-navigation.mjs";
+import { openProjectTool, answerInApp, readInApp } from "./project-navigation.mjs";
 import assert from "node:assert/strict";
 import {mkdir, writeFile} from "node:fs/promises";
 import path from "node:path";
@@ -48,11 +48,9 @@ async function shortcut(key) {
 }
 async function blocked(source) {
   const before = await stored();
-  const dialog = page.waitForEvent("dialog");
   const click = merge(source);
-  const alert = await dialog;
-  assert.match(alert.message(), /Commit your uncommitted changes/);
-  await alert.accept(); await click;
+  assert.match(await readInApp(page), /Commit your uncommitted changes/);
+  await answerInApp(page, "OK"); await click;
   const after = await stored();
   assert.deepEqual(after.repo, before.repo);
   assert.deepEqual(after.history, before.history);
@@ -61,10 +59,12 @@ async function blocked(source) {
 try {
   await page.goto(new URL("?demo=1", target).href); await decoded();
   const initial = await stored();
+  await openProjectTool(page, "Media");
   const tag = page.getByRole("button", {name: "Tag motion.mp4", exact: true});
-  page.once("dialog", d => d.accept("qa-tag")); await tag.click();
+  await tag.click(); await answerInApp(page, "Save tags", "qa-tag");
   await shortcut("Control+z");
   assert.doesNotMatch(await tag.innerText(), /qa-tag/);
+  await openProjectTool(page, "Properties");
   assert.equal(await page.getByRole("spinbutton", {name: "In point seconds", exact: true}).inputValue(), "0.1");
   await shortcut("Control+Shift+z"); assert.match(await tag.innerText(), /qa-tag/);
   await blocked("alternate");
@@ -108,7 +108,7 @@ try {
   results.push("#2 rejected drafts roll back with associated inline errors; valid edit undo/redo and refresh");
 
   await merge("alternate");
-  await page.getByRole("button", {name: "Keep middle", exact: true}).click();
+  await page.getByRole("button", {name: "Keep motion.mp4 (middle)", exact: true}).click();
   await page.getByPlaceholder("merge commit message", {exact: true}).fill("Reviewed sample merge");
   await page.getByRole("button", {name: "Commit merge", exact: true}).click();
   const merged = await stored();

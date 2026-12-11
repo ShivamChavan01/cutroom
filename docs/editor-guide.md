@@ -15,7 +15,7 @@ Choose **Try the sample project** in the empty preview of the hosted editor, or 
 4. Choose **Merge versions**. Main moves `middle` to 3–5 seconds; alternate moves
    `ending` to 4–6 seconds. Each version has no overlaps, but their combination
    creates a genuine 4–5 second collision on V1.
-5. Choose **Keep middle** or **Keep ending**. This explicitly removes the other
+5. Choose **Keep motion.mp4 (middle)** or **Keep motion.mp4 (ending)**. This explicitly removes the other
    clip; neither clip shifts automatically. Enter a message and **Commit merge**.
    The commit records both parents. Unresolved conflicts block the commit.
 6. Choose **Inspect findings**. The actual linter reports a gap. Click the finding

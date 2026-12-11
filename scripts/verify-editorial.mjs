@@ -1,4 +1,4 @@
-import { openProjectTool } from "./project-navigation.mjs";
+import { openProjectTool, answerInApp } from "./project-navigation.mjs";
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -56,8 +56,8 @@ try {
   await page.getByRole("button",{name:"List view",exact:true}).click();
   assert.equal(await page.locator(".media-grid.is-list").count(),1);
   await page.getByRole("button",{name:"Grid view",exact:true}).click();
-  page.once("dialog",(dialog)=>dialog.accept("B-roll, Mountains"));
   await page.getByRole("button",{name:`Tag ${name}`,exact:true}).click();
+  await answerInApp(page,"Save tags","B-roll, Mountains");
   await page.getByRole("button",{name:"Mountains",exact:true}).click();
   assert.equal(await page.locator(".media-card-button").count(),1);
   await page.getByRole("button",{name:"All",exact:true}).click();
@@ -101,7 +101,8 @@ try {
   await page.waitForFunction(()=>Number(document.querySelector('[aria-label="Clip start seconds"]')?.value)>.1);
   await page.getByRole("button",{name:"Fit timeline",exact:true}).click();
   await page.getByRole("button",{name:"Trim",exact:true}).click();
-  assert.equal(await page.getByRole("spinbutton",{name:"In point seconds",exact:true}).evaluate((item)=>document.activeElement===item),true);
+  // Trim focuses the field on the next animation frame, so wait for it rather than checking at once.
+  await page.waitForFunction(()=>document.activeElement?.getAttribute("aria-label")==="In point seconds",null,{timeout:2000});
   await capture("trim-drag-and-fit");
 
   await openProjectTool(page, "Media");

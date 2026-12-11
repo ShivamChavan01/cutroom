@@ -12,7 +12,7 @@ Open the sample in desktop Chrome. The footage and two alternate cuts are alread
 
 1. Open **Motion study → Sample guide → See two versions**. In **Versions**, switch between the cuts or open **Graph** to see where they split.
 2. In the guide, choose **Compare edits**, then **Merge versions**. The middle shot runs from 3–5 seconds in one cut. The ending starts at 4 seconds in the other.
-3. Choose **Keep middle**, enter a merge message and select **Commit merge**. This removes the competing ending shot. Choose **Inspect findings** and jump to the 1.2-second gap on V1. Play it and decide whether the pause belongs.
+3. Choose **Keep motion.mp4 (middle)**, enter a merge message and select **Commit merge**. This removes the competing ending shot. Choose **Inspect findings** and jump to the 1.2-second gap on V1. Play it and decide whether the pause belongs.
 
 ## What you can do with your own footage
 

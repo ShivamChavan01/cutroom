@@ -1,3 +1,4 @@
+import { answerInApp, readInApp } from "./project-navigation.mjs";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -76,12 +77,12 @@ try {
   await until(async () => Object.keys((await import("/src/store.ts")).useEditorStore.getState().timeline.assets).length === 1);
   assert.deepEqual(await fixture("overlap"), ["overlap", "overlap", "overlap"]);
   const panel = page.getByRole("tabpanel").filter({ has: page.getByPlaceholder("merge commit message") });
-  await panel.getByRole("button", { name: "Keep a", exact: true }).first().click();
+  await panel.getByRole("button", { name: /^Keep .*\(a\)$/ }).first().click();
   const afterOne = await page.evaluate(async () => (await import("/src/vcsStore.ts")).useVcsStore.getState().pending.result);
   assert.equal(afterOne.conflicts.length, 1);
   assert.ok(afterOne.conflicts.every((conflict) => conflict.kind === "overlap" && conflict.a !== "b" && conflict.b !== "b"));
   await page.screenshot({ path: path.join(output, "one-real-overlap-remains.png") });
-  await panel.getByRole("button", { name: "Keep a", exact: true }).click();
+  await panel.getByRole("button", { name: /^Keep .*\(a\)$/ }).click();
   await until(async () => (await import("/src/vcsStore.ts")).useVcsStore.getState().pending.result.clean);
   const finalClips = await page.evaluate(async () => Object.keys((await import("/src/vcsStore.ts")).useVcsStore.getState().pending.result.merged.clips));
   assert.deepEqual(finalClips, ["a"]);
@@ -100,12 +101,11 @@ try {
   await until(async () => (await import("/src/vcsStore.ts")).useVcsStore.getState().pending === null);
   assert.equal(await page.evaluate(async () => (await import("/src/store.ts")).useEditorStore.getState().timeline.tracks[0].name), "Their track name");
   const before = await fixture("ambiguous");
-  let alert;
-  page.once("dialog", async (dialog) => { alert = dialog.message(); await dialog.accept(); });
   if (!await page.getByLabel("Merge source", { exact: true }).isVisible()) await page.getByText("Combine cuts", {exact: true}).click();
   await page.getByLabel("Merge source", { exact: true }).selectOption("other");
   await page.getByRole("button", { name: "Merge", exact: true }).click();
-  assert.match(alert, /multiple|ambiguous|criss.cross/i);
+  assert.match(await readInApp(page), /multiple|ambiguous|criss.cross/i);
+  await answerInApp(page, "OK");
   const after = await page.evaluate(async () => ({
     pending: (await import("/src/vcsStore.ts")).useVcsStore.getState().pending,
     snapshot: JSON.stringify({ repo: (await import("/src/vcsStore.ts")).useVcsStore.getState().repo, history: (await import("/src/store.ts")).useEditorStore.getState().history }),
@@ -113,7 +113,7 @@ try {
   assert.equal(after.pending, null);
   assert.equal(after.snapshot, before);
   assert.deepEqual(errors, []);
-  await writeFile(path.join(output, "results.json"), JSON.stringify({ afterOne: afterOne.conflicts, finalClips, metadataKinds, alert, unchangedOnRejection: after.snapshot === before, errors }, null, 2));
+  await writeFile(path.join(output, "results.json"), JSON.stringify({ afterOne: afterOne.conflicts, finalClips, metadataKinds, unchangedOnRejection: after.snapshot === before, errors }, null, 2));
   console.log("PASS merge consistency browser checks");
 } catch (cause) {
   await page.screenshot({ path: path.join(output, "failure.png") });

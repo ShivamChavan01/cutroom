@@ -15,3 +15,19 @@ export async function openSampleGuide(page) {
     await page.getByRole('button', { name: 'Sample guide', exact: true }).click();
   }
 }
+
+/** The app asks, prompts and reports errors in its own dialog, never the browser's. */
+export async function answerInApp(page, button, text) {
+  const dialog = page.locator('dialog.confirm-dialog[open]');
+  await dialog.waitFor();
+  if (text !== undefined) await dialog.getByRole('textbox').fill(text);
+  await dialog.getByRole('button', { name: button, exact: true }).click();
+  await dialog.waitFor({ state: 'hidden' });
+}
+
+/** The open in-app dialog's title and message, for assertions. */
+export async function readInApp(page) {
+  const dialog = page.locator('dialog.confirm-dialog[open]');
+  await dialog.waitFor();
+  return `${await dialog.locator('h2').innerText()}\n${await dialog.locator('p').innerText()}`;
+}
