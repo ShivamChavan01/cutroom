@@ -84,13 +84,22 @@ export async function startRender({ scale, pickFile = browserPicker() }: { scale
   const fileName = renderFileName({ projectName: timeline.id, repo, timeline });
   useRenderJob.setState({ state: "checking", frame: 0, frames: 0, message: null, fileName: null, opus: false });
 
-  const [{ chooseCodecs, renderSequence }, { openSources }, { outputSize, sequenceSize }] = await Promise.all([
-    import("./renderSequence"), import("./sources"), import("./geometry"),
-  ]);
-  const codecs = await chooseCodecs(outputSize(sequenceSize(timeline), scale));
-  if ("error" in codecs) { useRenderJob.setState({ state: "failed", message: codecs.error }); return; }
-  const opened = await openSources(timeline, view);
-  if (!opened.ok) { useRenderJob.setState({ state: "failed", message: problemMessage(opened.problems) }); return; }
+  // Anything thrown while checking must end the job: the dialog cannot close while it is checking.
+  let prepared;
+  try {
+    const [{ chooseCodecs, renderSequence }, { openSources }, { outputSize, sequenceSize }] = await Promise.all([
+      import("./renderSequence"), import("./sources"), import("./geometry"),
+    ]);
+    const codecs = await chooseCodecs(outputSize(sequenceSize(timeline), scale));
+    if ("error" in codecs) { useRenderJob.setState({ state: "failed", message: codecs.error }); return; }
+    const opened = await openSources(timeline, view);
+    if (!opened.ok) { useRenderJob.setState({ state: "failed", message: problemMessage(opened.problems) }); return; }
+    prepared = { renderSequence, codecs, opened };
+  } catch (error) {
+    useRenderJob.setState({ state: "failed", message: error instanceof Error ? error.message : "The render could not start." });
+    return;
+  }
+  const { renderSequence, codecs, opened } = prepared;
 
   let writable: FileSystemWritableFileStream | null = null;
   let savedName = fileName;

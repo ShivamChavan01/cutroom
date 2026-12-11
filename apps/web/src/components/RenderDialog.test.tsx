@@ -129,4 +129,14 @@ describe("render job", () => {
     expect(useRenderJob.getState().state).toBe("idle");
     expect(seen.timelines).toHaveLength(0);
   });
+
+  it("a failure while checking media ends the job so the dialog can close", async () => {
+    useEditorStore.getState().loadTimeline(film());
+    const { openSources } = await import("../lib/render/sources");
+    vi.mocked(openSources).mockRejectedValueOnce(new Error("Could not read local media."));
+    await startRender({ scale: 1, pickFile: vi.fn() });
+    expect(useRenderJob.getState().state).toBe("failed");
+    expect(useRenderJob.getState().message).toBe("Could not read local media.");
+    expect(seen.timelines).toHaveLength(0);
+  });
 });
