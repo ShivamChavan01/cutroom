@@ -14,6 +14,7 @@ import type { ConflictBand, ConflictGhost } from "../lib/mergeView";
 import { useClipsOnTrack, useEditorStore } from "../store";
 import { ClipBlock } from "./ClipBlock";
 import { clipPairLabels } from "../lib/clipLabel";
+import { showNotice } from "../lib/confirm";
 
 interface TrackProps {
   readonly trackId: string;
@@ -277,7 +278,7 @@ export const Track = memo(function Track({
                     title={choice.label}
                     onClick={(event) => {
                       event.stopPropagation();
-                      try {resolveConflict(conflictKey(band.conflict), choice.choice);} catch (error) {window.alert(error instanceof Error ? error.message : "Could not resolve this conflict.");}
+                      try {resolveConflict(conflictKey(band.conflict), choice.choice);} catch (error) {void showNotice("Could not resolve this conflict", error instanceof Error ? error.message : "Something went wrong.");}
                     }}
                     style={BAND_BUTTON_STYLE}
                   >

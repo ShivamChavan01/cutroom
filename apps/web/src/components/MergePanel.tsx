@@ -4,6 +4,7 @@ import type {MergeChoice} from "../lib/mergeSession";
 import { useEditorStore } from "../store";
 import { useVcsStore } from "../vcsStore";
 import { Button } from "./ui/button";
+import { showNotice } from "../lib/confirm";
 import { Input } from "./ui/input";
 import { clipLabel, clipPairLabels, readableMessage } from "../lib/clipLabel";
 
@@ -127,7 +128,7 @@ export function MergePanel() {
               setMessage("");
               setConfirmed(false);
             } catch (error) {
-              window.alert(error instanceof Error ? error.message : "Merge commit failed");
+              void showNotice("Could not commit the merge", error instanceof Error ? error.message : "Something went wrong.");
             }
           }}
         >

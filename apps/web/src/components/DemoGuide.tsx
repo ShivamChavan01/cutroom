@@ -41,12 +41,15 @@ export function DemoGuide() {
     } catch (cause) {setError(cause instanceof Error ? cause.message : "Could not continue the sample.");}
   };
   const reset = async () => {
-    if (!await confirmAction({
+    const confirmed = await confirmAction({
       title: "Reset the sample?",
       body: "Sample edits and any pending merge are discarded. Your personal project is untouched.",
       confirmLabel: "Reset sample",
       cancelLabel: "Keep edits",
-    })) return;
+    });
+    // Opening a modal dialog closes popovers, so bring the guide back where the user left it.
+    try { document.getElementById("sample-guide")?.showPopover(); } catch { /* already open */ }
+    if (!confirmed) return;
     setResetting(true);
     const ok = await resetProject();
     setResetting(false);
