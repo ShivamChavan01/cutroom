@@ -9,6 +9,7 @@ import { resolveAssetUrl, useAssetUrls } from "../lib/assets";
 import { decideSwap, isSameSource, otherSide, type Side } from "../lib/swap";
 import { useEditorStore } from "../store";
 import { useUiStore } from "../uiStore";
+import { sequenceSize } from "../lib/render/geometry";
 
 const DRIFT_TOLERANCE_MS = 250;
 const PRELOAD_AHEAD_MS = 1_000;
@@ -263,9 +264,7 @@ export function Player({ zoom = "fit", fill = false }: { readonly zoom?: "fit" |
   const visualLayers = layers.filter((layer) => layer.track.kind === "video");
   const activeErrors = layers.flatMap(layer => {const error = errors.get(layer.track.id); return error?.assetId === layer.clip.assetId ? [{trackId: layer.track.id, message: error.message}] : [];});
   const missing = layers.find((layer) => !urls.has(layer.clip.assetId));
-  const canvasAsset = Object.values(timeline.assets).find((asset) => asset.kind !== "audio" && asset.width !== undefined && asset.height !== undefined);
-  const width = canvasAsset?.width ?? 1280;
-  const height = canvasAsset?.height ?? 720;
+  const { width, height } = sequenceSize(timeline);
   const scale = zoom === "fit" ? Math.min(size.width / width, size.height / height) : zoom;
 
   useEffect(() => {
