@@ -45,7 +45,7 @@ export function RenderDialogView({ timeline, repo, view, job, scale, savesToFile
   const busy = job.state === "checking" || job.state === "rendering";
   const large = !toFile && estimatedBytes(timeline, scale) > 1_000_000_000;
 
-  return <div className="render-dialog-inner">
+  return <div className="confirm-dialog-inner render-dialog-inner">
     <h2 id="render-dialog-title">Render MP4</h2>
     <fieldset className="render-sizes" disabled={busy}>
       <legend className="sr-only">Size</legend>

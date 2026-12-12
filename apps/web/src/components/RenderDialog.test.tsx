@@ -58,6 +58,10 @@ describe("export menu", () => {
 });
 
 describe("render dialog", () => {
+  it("uses the dialog's padded layout, like every other in-app dialog", () => {
+    expect(view()).toMatch(/^<div class="confirm-dialog-inner render-dialog-inner">/);
+  });
+
   it("offers full and half size from the sequence", () => {
     const html = view();
     expect(html).toContain("Render MP4");
