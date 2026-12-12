@@ -530,7 +530,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .confirm-dialog::backdrop { background: #000a; }
 .confirm-dialog-inner { display: grid; gap: 10px; padding: 18px; }
 .confirm-dialog-inner h2 { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
-.confirm-dialog-inner p { font-size: 12px; line-height: 1.5; color: var(--color-muted); }
+:where(.confirm-dialog-inner) p { font-size: 12px; line-height: 1.5; color: var(--color-muted); }
 .confirm-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 .share-warning { font-size: 12px; line-height: 1.5; color: var(--color-warn); }
 .share-error, .share-panel [role="alert"] { font-size: 12px; line-height: 1.5; color: var(--color-destructive); }
